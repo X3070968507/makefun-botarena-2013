@@ -1,0 +1,165 @@
+{
+  "name": "BotArena",
+  "discipline": "sealed-bid delivery orders",
+  "rules": {
+    "ordersPerDuel": 30,
+    "startCapacity": 24,
+    "costPerUnit": 3,
+    "legs": 2,
+    "seatSwap": true,
+    "validBid": "cost < bid <= ceiling and capacity >= size",
+    "tieBreak": "seat 0 priority"
+  },
+  "bots": [
+    {
+      "id": "sprint",
+      "name": "Sprint",
+      "blurb": "Bids just above cost to win volume."
+    },
+    {
+      "id": "marge",
+      "name": "Marge",
+      "blurb": "Bids for margin: 80% of the ceiling."
+    },
+    {
+      "id": "taktik",
+      "name": "Taktik",
+      "blurb": "Adapts to remaining capacity and orders left."
+    },
+    {
+      "id": "zufall",
+      "name": "Zufall-fix",
+      "blurb": "Seeded pseudo-random bids (fully deterministic)."
+    },
+    {
+      "id": "sparfuchs",
+      "name": "Sparfuchs",
+      "blurb": "Hoards capacity for small, rich orders."
+    },
+    {
+      "id": "endspurt",
+      "name": "Endspurt",
+      "blurb": "Patient early, aggressive in the last third."
+    }
+  ],
+  "screens": [
+    "Arena / live duel",
+    "Replay",
+    "Leaderboard",
+    "Version comparison",
+    "Developer"
+  ],
+  "screenshots": [
+    "screenshots/1-arena.png",
+    "screenshots/2-replay.png",
+    "screenshots/3-leaderboard.png",
+    "screenshots/4-versions.png"
+  ],
+  "sampleDuel": {
+    "seed": "arena-42",
+    "botA": "taktik",
+    "botB": "sprint",
+    "totals": {
+      "a": 70,
+      "b": 20
+    },
+    "winner": "taktik",
+    "hash": "6e8e17701b38f86d"
+  },
+  "leaderboard": [
+    {
+      "id": "sparfuchs",
+      "name": "Sparfuchs",
+      "played": 10,
+      "wins": 9,
+      "draws": 0,
+      "losses": 1,
+      "points": 27,
+      "scoreSum": 1361,
+      "avgScore": 136.1
+    },
+    {
+      "id": "marge",
+      "name": "Marge",
+      "played": 10,
+      "wins": 7,
+      "draws": 0,
+      "losses": 3,
+      "points": 21,
+      "scoreSum": 1083,
+      "avgScore": 108.3
+    },
+    {
+      "id": "endspurt",
+      "name": "Endspurt",
+      "played": 10,
+      "wins": 5,
+      "draws": 0,
+      "losses": 5,
+      "points": 15,
+      "scoreSum": 1326,
+      "avgScore": 132.6
+    },
+    {
+      "id": "zufall",
+      "name": "Zufall-fix",
+      "played": 10,
+      "wins": 5,
+      "draws": 0,
+      "losses": 5,
+      "points": 15,
+      "scoreSum": 790,
+      "avgScore": 79
+    },
+    {
+      "id": "taktik",
+      "name": "Taktik",
+      "played": 10,
+      "wins": 4,
+      "draws": 0,
+      "losses": 6,
+      "points": 12,
+      "scoreSum": 1250,
+      "avgScore": 125
+    },
+    {
+      "id": "sprint",
+      "name": "Sprint",
+      "played": 10,
+      "wins": 0,
+      "draws": 0,
+      "losses": 10,
+      "points": 0,
+      "scoreSum": 187,
+      "avgScore": 18.7
+    }
+  ],
+  "versionComparison": {
+    "versionX": "Taktik-v1",
+    "versionY": "Taktik-v2",
+    "totalX": 395,
+    "totalY": 462,
+    "difference": 67,
+    "matches": [
+      {
+        "opponent": "sprint",
+        "scoreX": 100,
+        "scoreY": 150,
+        "changedOrders": 26
+      },
+      {
+        "opponent": "marge",
+        "scoreX": 190,
+        "scoreY": 190,
+        "changedOrders": 31
+      },
+      {
+        "opponent": "endspurt",
+        "scoreX": 105,
+        "scoreY": 122,
+        "changedOrders": 29
+      }
+    ]
+  },
+  "determinism": "same seed + same bots => identical duel log and hash; no clocks, no Math.random, no network"
+}

@@ -1,0 +1,1 @@
+{"name":"makefun-botarena-2013","private":true,"type":"module","scripts":{"build":"node main.ts .","test":"node --test tests/engine.test.mjs"}}
