@@ -283,6 +283,31 @@ function duelStats(log) {
   return stats;
 }
 
+// --- counterfactual: what bid would have flipped this order? ---------------
+// For the loser: the highest bid that would still have won (respecting seat
+// priority and the profit floor). For the winner: how much headroom it had.
+function counterfactual(row) {
+  const cost = COST_PER_UNIT * row.size;
+  const out = { winningBidCeiling: null, note: "" };
+  if (row.winnerSeat < 0) {
+    out.winningBidCeiling = row.ceiling;
+    out.note = "any valid bid from " + (cost + 1) + " to " + row.ceiling + " would have taken this order unopposed";
+    return out;
+  }
+  const loserSeat = 1 - row.winnerSeat;
+  const winBid = row.bids[row.winnerSeat];
+  // Loser wins with a strictly lower bid, or an equal bid from seat 0.
+  const flip = loserSeat === 0 ? winBid : winBid - 1;
+  if (flip > cost) {
+    out.winningBidCeiling = flip;
+    out.note = "the loser would have won with any bid up to " + flip +
+      (loserSeat === 0 ? " (equal bid, seat priority)" : " (strictly below " + winBid + ")");
+  } else {
+    out.note = "unwinnable for the loser: beating " + winBid + " means bidding at or below cost " + cost;
+  }
+  return out;
+}
+
 // --- version comparison: X vs Y against the same 3 opponents, same seeds ----
 function compareVersions(seed) {
   const versionX = taktikVariant("Taktik-v1", [0.55, 0.7, 0.88]);
@@ -351,7 +376,8 @@ function nowCard(log, step){
     "<p>Leg "+r.leg+", order "+(r.index+1)+" of 30 — size <b>"+r.size+"</b>, ceiling <b>"+r.ceiling+"</b>. "+
     names[0]+" (seat 0) bid <b>"+(r.bids[0]??"pass")+"</b>, "+names[1]+" (seat 1) bid <b>"+(r.bids[1]??"pass")+"</b>. "+
     (r.winner ? "<b>"+botById(r.winner).name+"</b> wins, profit +"+r.profit+"." : "Nobody wins this order.")+
-    "<br><span class='dim'>Why: "+r.reason+" · capacity left "+r.capacityAfter.join(" / ")+" · leg score "+r.scoreAfter.join(" : ")+"</span></p>";
+    "<br><span class='dim'>Why: "+r.reason+" · capacity left "+r.capacityAfter.join(" / ")+" · leg score "+r.scoreAfter.join(" : ")+"</span>"+
+    "<br><span class='dim'>Counterfactual: "+counterfactual(r).note+".</span></p>";
 }
 
 // Arena

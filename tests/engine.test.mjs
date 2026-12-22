@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { BOTS, botById, runDuel, roundRobin, compareVersions, makeOrders, logHash } from "../main.ts";
+import { BOTS, botById, runDuel, roundRobin, compareVersions, makeOrders, logHash, duelStats, counterfactual } from "../main.ts";
 
 test("orders: exactly 30, size 1-5, ceiling 8-28 and above cost", () => {
   for (const seed of ["a", "arena-42", "league-1", "xyz-99"]) {
@@ -99,4 +99,17 @@ test("replay from seed: re-running a finished duel reproduces every order", () =
   const replayed = runDuel(first.seed, botById(first.botA), botById(first.botB));
   assert.deepEqual(replayed.legs, first.legs);
   assert.equal(replayed.hash, first.hash);
+});
+
+test("analytics and counterfactuals agree with the log", () => {
+  const log = runDuel("arena-42", botById("taktik"), botById("sprint"));
+  const stats = duelStats(log);
+  assert.equal(stats.taktik.profit, log.totals.a);
+  assert.equal(stats.sprint.profit, log.totals.b);
+  assert.ok(stats.taktik.ordersWon + stats.sprint.ordersWon <= 60);
+  for (const leg of log.legs) for (const r of leg) {
+    const cf = counterfactual(r);
+    assert.ok(cf.note.length > 10);
+    if (cf.winningBidCeiling !== null) assert.ok(cf.winningBidCeiling > 3 * r.size);
+  }
 });
