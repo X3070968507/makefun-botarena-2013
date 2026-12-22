@@ -597,7 +597,7 @@ function shotLeaderboard(league) {
   league.rows.forEach((r, i) => {
     text(f, 72, y, (i + 1) + ". " + r.name.padEnd(12) + String(r.played).padStart(4) + "   " + r.wins + "  " + r.draws + "  " + r.losses +
       "     " + String(r.points).padStart(3) + "       " + r.avgScore, 3, i === 0 ? C.win : C.ink);
-    rect(f, 760, y + 4, Math.round(r.points * 6), 14, i === 0 ? C.win : C.b);
+    rect(f, 792, y + 4, Math.round(r.points * 4), 14, i === 0 ? C.win : C.b);
     y += 58;
   });
   text(f, 72, y + 6, league.duels.length + " DUELS - SEED " + league.seed, 2, C.dim);
