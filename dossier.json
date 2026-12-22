@@ -64,7 +64,29 @@
       "b": 20
     },
     "winner": "taktik",
-    "hash": "6e8e17701b38f86d"
+    "hash": "6e8e17701b38f86d",
+    "stats": {
+      "taktik": {
+        "ordersWon": 14,
+        "ordersBid": 30,
+        "profit": 70,
+        "capacitySpent": 46,
+        "bestProfit": 12,
+        "passes": 30,
+        "profitPerCapacity": 1.52,
+        "winRate": 23.3
+      },
+      "sprint": {
+        "ordersWon": 20,
+        "ordersBid": 20,
+        "profit": 20,
+        "capacitySpent": 48,
+        "bestProfit": 1,
+        "passes": 40,
+        "profitPerCapacity": 0.42,
+        "winRate": 33.3
+      }
+    }
   },
   "leaderboard": [
     {

@@ -181,6 +181,30 @@ function roundRobin(seed) {
   return { seed: String(seed), rows: rows, duels: duels };
 }
 
+// --- per-bot analytics over a finished duel ---------------------------------
+function duelStats(log) {
+  const stats = {};
+  for (const id of [log.botA, log.botB])
+    stats[id] = { ordersWon: 0, ordersBid: 0, profit: 0, capacitySpent: 0, bestProfit: 0, passes: 0 };
+  for (const leg of log.legs) for (const r of leg) {
+    const seats = r.leg === 1 ? [log.botA, log.botB] : [log.botB, log.botA];
+    seats.forEach((id, seat) => {
+      if (r.bids[seat] === null) stats[id].passes++; else stats[id].ordersBid++;
+    });
+    if (r.winner) {
+      const s = stats[r.winner];
+      s.ordersWon++; s.profit += r.profit; s.capacitySpent += r.size;
+      s.bestProfit = Math.max(s.bestProfit, r.profit);
+    }
+  }
+  for (const id of Object.keys(stats)) {
+    const s = stats[id];
+    s.profitPerCapacity = s.capacitySpent ? Math.round((s.profit / s.capacitySpent) * 100) / 100 : 0;
+    s.winRate = Math.round((s.ordersWon / (2 * ORDERS_PER_DUEL)) * 1000) / 10;
+  }
+  return stats;
+}
+
 // --- version comparison: X vs Y against the same 3 opponents, same seeds ----
 function compareVersions(seed) {
   const versionX = taktikVariant("Taktik-v1", [0.55, 0.7, 0.88]);
@@ -210,8 +234,8 @@ function compareVersions(seed) {
     matches: matches, totalX: totalX, totalY: totalY, difference: totalY - totalX };
 }
 `;
-const E = new Function(ENGINE_SRC + "\nreturn { hashSeed, mulberry32, logHash, makeOrders, BOTS, botById, runDuel, roundRobin, compareVersions, ORDERS_PER_DUEL, START_CAPACITY, COST_PER_UNIT };")();
-export const { BOTS, botById, runDuel, roundRobin, compareVersions, makeOrders, logHash } = E;
+const E = new Function(ENGINE_SRC + "\nreturn { hashSeed, mulberry32, logHash, makeOrders, BOTS, botById, runDuel, roundRobin, compareVersions, duelStats, ORDERS_PER_DUEL, START_CAPACITY, COST_PER_UNIT };")();
+export const { BOTS, botById, runDuel, roundRobin, compareVersions, makeOrders, logHash, duelStats } = E;
 
 // ---------------------------------------------------------------------------
 // Browser app: one static file, no network, five screens.
@@ -354,8 +378,12 @@ function nowCard(log, step){
 let duel=null, step=0, timer=null;
 function newDuel(){ duel = runDuel($("seed").value||"arena-42", botById($("botA").value), botById($("botB").value)); step=0; stop(); renderArena(); }
 function renderArena(){
+  const st = duelStats(duel);
+  const statLine = [duel.botA, duel.botB].map(id => botById(id).name+": "+st[id].ordersWon+" orders won ("+st[id].winRate+"%), "+
+    st[id].profitPerCapacity+" profit/capacity, best +"+st[id].bestProfit).join(" · ");
   $("arenaMeta").innerHTML = "seed <span class='mono'>"+duel.seed+"</span> · log hash <span class='mono hash'>"+duel.hash.slice(0,12)+"</span> · final "+
-    duel.totals.a+" : "+duel.totals.b+" ("+(duel.winner==="draw"?"draw":botById(duel.winner).name+" wins")+")";
+    duel.totals.a+" : "+duel.totals.b+" ("+(duel.winner==="draw"?"draw":botById(duel.winner).name+" wins")+")<br>"+statLine+
+    "<br><span class='dim'>Keys: space play/pause, ←/→ step</span>";
   $("arenaNow").innerHTML = nowCard(duel, step);
   $("arenaLog").innerHTML = logTable(duel, step);
 }
@@ -414,6 +442,12 @@ $("importBtn").onclick=()=>{
   } catch(e){ $("importOut").innerHTML = "<p>Import failed: "+e.message+"</p>"; }
 };
 
+document.addEventListener("keydown", (e) => {
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.code === "Space") { e.preventDefault(); $("playBtn").click(); }
+  else if (e.key === "ArrowRight") { step=Math.min(60,step+1); renderArena(); }
+  else if (e.key === "ArrowLeft") { step=Math.max(0,step-1); renderArena(); }
+});
 newDuel(); step=18; renderArena(); openReplay(); runLeague(); runVersions(); show("arena");
 </script></body></html>
 `;
@@ -582,7 +616,7 @@ export function build(outDir) {
     bots: BOTS.map((b) => ({ id: b.id, name: b.name, blurb: b.blurb })),
     screens: ["Arena / live duel", "Replay", "Leaderboard", "Version comparison", "Developer"],
     screenshots: ["screenshots/1-arena.png", "screenshots/2-replay.png", "screenshots/3-leaderboard.png", "screenshots/4-versions.png"],
-    sampleDuel: { seed: duel.seed, botA: duel.botA, botB: duel.botB, totals: duel.totals, winner: duel.winner, hash: duel.hash },
+    sampleDuel: { seed: duel.seed, botA: duel.botA, botB: duel.botB, totals: duel.totals, winner: duel.winner, hash: duel.hash, stats: duelStats(duel) },
     leaderboard: league.rows,
     versionComparison: { versionX: cmp.versionX, versionY: cmp.versionY, totalX: cmp.totalX, totalY: cmp.totalY, difference: cmp.difference,
       matches: cmp.matches.map((m) => ({ opponent: m.opponent, scoreX: m.scoreX, scoreY: m.scoreY, changedOrders: m.changedOrders.length })) },
